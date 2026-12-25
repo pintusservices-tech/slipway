@@ -1,0 +1,25 @@
+node_modules
+.next
+out
+.slipway
+.env
+.env.*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Private business & outreach notes (keep out of public GitHub repo)
+STRIPE_GUIDE.md
+OUTREACH_CHANNELS.md
+LINKEDIN_PROFILE_KIT.md
+BRAND_GROWTH_PLAN.md
+BUSINESS_PLAN.md
+LAUNCH_KIT.md
+email-templates/
+brand-assets/business-card*
+brand-assets/linkedin-profile-photo.jpg
+brand-assets/linkedin-banner.png
+princesa_regalo_3d/
+result.json
+/slipway-logo.png

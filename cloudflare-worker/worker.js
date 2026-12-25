@@ -1,0 +1,357 @@
+/**
+ * Slipway Public Landing Site & Waitlist — Bilingual (EN + ES)
+ * Cloudflare Workers + D1
+ * Public URL: https://slipway.slipway-cloud.workers.dev (EN) | /es (ES)
+ */
+
+const PUBLIC_URL = "https://slipway.slipway-cloud.workers.dev";
+const DASHBOARD_URL = "https://slipway-dashboard.fly.dev/login";
+const SUPPORT_EMAIL = "pintusservices@gmail.com";
+const CUSTOMER_PORTAL_URL = "https://billing.stripe.com/p/login/4gM5kvcC47Nc5TM5iK0Ny00";
+const BASE_WAITLIST_DISPLAY = 142;
+
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+};
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...SECURITY_HEADERS, ...extraHeaders },
+  });
+}
+
+function html(body, status = 200) {
+  return new Response(body, {
+    status,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60", ...SECURITY_HEADERS },
+  });
+}
+
+function renderStyles() {
+  return `
+    :root { --bg:#09090b; --surface:#111114; --border:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#10b981; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; color-scheme:dark; }
+    body { margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    .mono { font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .grid-bg { background-image:linear-gradient(to right,rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.03) 1px,transparent 1px); background-size:48px 48px; }
+    .container { max-width:1120px; margin:0 auto; padding:0 24px; }
+    header { position:sticky; top:0; z-index:40; border-bottom:1px solid rgba(39,39,42,.75); background:rgba(9,9,11,.88); backdrop-filter:blur(12px); }
+    .nav { display:flex; align-items:center; justify-content:space-between; padding:16px 0; gap:16px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; font-weight:600; font-size:1.1rem; letter-spacing:-.02em; }
+    .logo { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; background:var(--accent); color:#09090b; }
+    nav.links { display:flex; align-items:center; gap:22px; font-size:.9rem; color:var(--muted); }
+    nav.links a:hover { color:#fff; }
+    .lang-pill { border:1px solid #3f3f46; border-radius:6px; padding:2px 8px; font-size:.75rem; color:#d4d4d8; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; border-radius:10px; font-size:.9rem; font-weight:600; border:1px solid transparent; cursor:pointer; transition:.15s ease; }
+    .btn-primary { background:var(--accent); color:#052e16; } .btn-primary:hover { background:#34d399; }
+    .btn-white { background:#fff; color:#09090b; padding:8px 14px; font-size:.86rem; } .btn-white:hover { background:#e4e4e7; }
+    .btn-ghost { border-color:#3f3f46; background:#18181b; color:#e4e4e7; } .btn-ghost:hover { background:#27272a; color:#fff; }
+    .hero { text-align:center; padding:84px 0 92px; border-bottom:1px solid rgba(39,39,42,.75); position:relative; }
+    .hero::before { content:""; position:absolute; inset:0 0 auto 0; height:280px; background:linear-gradient(to bottom,rgba(16,185,129,.12),transparent); pointer-events:none; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:5px 14px; border-radius:999px; border:1px solid rgba(16,185,129,.35); background:rgba(16,185,129,.1); color:#6ee7b7; font-size:.78rem; font-weight:500; margin-bottom:24px; }
+    .dot { width:7px; height:7px; border-radius:999px; background:#34d399; }
+    h1 { font-size:clamp(2.3rem,5.5vw,3.9rem); line-height:1.08; letter-spacing:-.035em; margin:0 auto; max-width:18ch; font-weight:600; }
+    h1 span { color:#a1a1aa; }
+    .lead { max-width:600px; margin:22px auto 0; color:var(--muted); font-size:1.08rem; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:34px; }
+    .terminal { max-width:740px; margin:52px auto 0; border:1px solid var(--border); border-radius:16px; background:#0d0d10; text-align:left; overflow:hidden; box-shadow:0 24px 80px rgba(0,0,0,.55); }
+    .term-bar { display:flex; justify-content:space-between; align-items:center; padding:10px 16px; border-bottom:1px solid var(--border); background:rgba(24,24,27,.6); font-size:.75rem; color:#71717a; }
+    .term-dots { display:flex; gap:6px; } .term-dots i { display:block; width:10px; height:10px; border-radius:999px; background:#3f3f46; }
+    .term-body { margin:0; padding:20px 22px; font-size:.86rem; line-height:1.7; overflow-x:auto; color:#d4d4d8; }
+    section.band { padding:78px 0; border-bottom:1px solid rgba(39,39,42,.75); }
+    .eyebrow { font-size:.75rem; text-transform:uppercase; letter-spacing:.12em; color:#34d399; margin:0; }
+    h2 { font-size:clamp(1.75rem,3.6vw,2.5rem); letter-spacing:-.03em; margin:10px 0 0; font-weight:600; }
+    .sub { color:var(--muted); margin:12px 0 0; max-width:60ch; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin-top:36px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; }
+    .card h3 { margin:12px 0 8px; font-size:1.05rem; } .card p { margin:0; font-size:.92rem; color:var(--muted); }
+    .card.pop { border-color:rgba(16,185,129,.65); background:linear-gradient(to bottom,rgba(16,185,129,.08),var(--surface)); position:relative; }
+    .badge { position:absolute; top:-12px; left:22px; background:var(--accent); color:#052e16; font-size:.72rem; font-weight:700; padding:3px 10px; border-radius:999px; }
+    .price { font-size:2.5rem; font-weight:700; margin:18px 0 14px; letter-spacing:-.03em; } .price small { font-size:.9rem; font-weight:400; color:#71717a; }
+    ul.checks { list-style:none; padding:0; margin:0 0 24px; display:grid; gap:10px; font-size:.9rem; color:#d4d4d8; }
+    ul.checks li::before { content:"✓"; color:#34d399; font-weight:700; margin-right:10px; }
+    .calc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:28px; margin-top:26px; align-items:center; }
+    .range-label { display:flex; justify-content:space-between; font-size:.9rem; margin-bottom:8px; }
+    input[type=range] { width:100%; accent-color:#10b981; cursor:pointer; }
+    .stat-pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .stat { border:1px solid var(--border); background:#18181b80; border-radius:14px; padding:18px; }
+    .stat.good { border-color:rgba(16,185,129,.45); background:rgba(16,185,129,.06); } .stat .num { font-size:2rem; font-weight:700; margin-top:8px; }
+    .cta-box { border:1px solid var(--border); border-radius:24px; background:linear-gradient(to bottom,rgba(24,24,27,.8),#0d0d10); padding:56px 24px; text-align:center; }
+    .wl-form { max-width:580px; margin:28px auto 0; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+    .wl-form input, .wl-form select { padding:12px 15px; border-radius:10px; border:1px solid var(--border); background:#18181b; color:#fff; font-size:.92rem; outline:none; }
+    .wl-form input:focus, .wl-form select:focus { border-color:var(--accent); }
+    .wl-form input[type=email] { flex:1 1 240px; }
+    .wl-msg { margin-top:12px; font-size:.86rem; min-height:20px; color:#71717a; }
+    .wl-msg.ok { color:#34d399; } .wl-msg.err { color:#fb7185; }
+    footer { padding:34px 0; color:#71717a; font-size:.86rem; }
+    .foot { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; } .foot a:hover { color:#e4e4e7; }
+    @media(max-width:720px){ nav.links{display:none;} .hero{padding:64px 0;} .stat-pair{grid-template-columns:1fr;} }
+  `;
+}
+
+function logoSvg(size = 18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l16-8"/><path d="M7 20l13-6.5"/><path d="M4 12l9-4.5"/></svg>`;
+}
+
+const COPY = {
+  en: {
+    lang: "en",
+    switchHref: "/es",
+    switchLabel: "ES",
+    homeHref: "/",
+    wlHref: "/waitlist",
+    title: "Slipway — Deploy web apps fast. Flat pricing, zero surprise bills.",
+    desc: "A simpler, predictable cloud deployment platform built for indie developers and fast-moving startups.",
+    nav: { features: "Features", calc: "Compare Cost", pricing: "Pricing", wl: "Waitlist", dash: "Open Dashboard", cta: "Join Early Access →" },
+    pill: "Early Access Open — Founding flat pricing available",
+    h1a: "Deploy web apps fast.",
+    h1b: "Never fear a surprise cloud bill.",
+    lead: "Slipway gives indie developers, startups, and agencies the instant Git-to-live workflow you love — with flat monthly pricing, hard spending caps, encrypted env vars, and one-click rollbacks.",
+    heroCta1: "Join the Waitlist →",
+    heroCta2: "Estimate Your Savings",
+    featEyebrow: "Built for shipping",
+    featH2: "Everything you need, nothing bloated",
+    featSub: "Focused on the 90% of deployment workflows indie founders and lean agencies actually use every day.",
+    features: [
+      ["Git & Template Deploys", "Connect a repo with automatic framework detection, upload static bundles, or launch from starter templates."],
+      ["One-Click Instant Rollback", "Every deployment is immutable. Swap production back to any previous green build immediately."],
+      ["Encrypted Env Variables", "Secrets are encrypted at rest with AES-256-GCM and scoped cleanly to Production, Preview, or All."],
+      ["Zero-Dependency CLI", "Push builds directly from your terminal or CI pipeline using scoped personal access tokens."],
+      ["Hard Spending Caps", "Flat monthly tiers mean a viral launch or bot spike won't wake you up to a four-figure invoice."],
+      ["Live Build Streaming", "Inspect every install, build, and publish step with duration metrics and artifact sizes."],
+    ],
+    calcEyebrow: "Predictable Cost Estimator",
+    calcH2: "Compare flat pricing vs. per-seat cloud bills",
+    calcBench: "Benchmark: $20/seat + $0.15/GB over 1 TB",
+    seatsLbl: "Team members",
+    bwLbl: "Monthly bandwidth",
+    legacyLbl: "Usage-based host",
+    priceEyebrow: "Simple pricing",
+    priceH2: "Flat monthly plans. Zero seat taxes.",
+    priceSub: "Know your exact invoice on the first of every month. Lock in founding pricing on the waitlist.",
+    popular: "Most popular",
+    plans: [
+      { name: "Hobby", price: "$0", cadence: "/ forever", desc: "Launch side projects and prototypes with zero credit card.", items: ["3 active projects", "50 GB edge bandwidth", "150 build minutes / month", "Preview URLs & instant rollbacks"], cta: "Join free →", href: "/waitlist", pop: false },
+      { name: "Indie", price: "$9", cadence: "/ month", desc: "Everything a solo founder needs without billing anxiety.", items: ["25 active projects", "500 GB bandwidth (hard cap option)", "1,000 build minutes / month", "Custom domains & encrypted env vars"], cta: "Subscribe — $9/mo →", href: "/subscribe?plan=indie", pop: true },
+      { name: "Team", price: "$29", cadence: "/ month flat", desc: "Flat workspace pricing — stop paying $20 per seat every month.", items: ["Up to 10 team seats included", "100 active projects", "2 TB bandwidth included", "4,000 build min & API tokens"], cta: "Subscribe — $29/mo →", href: "/subscribe?plan=team", pop: false },
+    ],
+    ctaH2: "Ready to switch to predictable hosting?",
+    ctaSub: "Join early access for managed global edge regions and founding flat-rate pricing.",
+    wlTitle: "Join the Slipway Waitlist — Flat-Rate Web App Hosting",
+    wlH1: "Lock in flat-rate hosting before our cloud beta opens.",
+    wlLead: "Join developers and agencies moving off unpredictable per-seat and bandwidth bills. Founding members keep <strong style=\"color:#fff;\">$9/mo Indie</strong> and <strong style=\"color:#fff;\">$29/mo flat Team (10 seats)</strong>.",
+    wlBtn: "Join waitlist →",
+    wlJoining: "Joining...",
+    wlPlaceholder: "founder@startup.dev",
+    wlCompany: "Company (optional)",
+    wlNote: (c) => `${c.toLocaleString()} developers &amp; teams waiting for early access`,
+    wlFoot: "Agencies &amp; custom migrations? Email",
+  },
+  es: {
+    lang: "es",
+    switchHref: "/",
+    switchLabel: "EN",
+    homeHref: "/es",
+    wlHref: "/es/waitlist",
+    title: "Slipway — Despliega apps web rápido. Tarifa plana, sin facturas sorpresa.",
+    desc: "Una plataforma de despliegue cloud más simple y predecible para desarrolladores, startups y agencias en España.",
+    nav: { features: "Funciones", calc: "Comparar coste", pricing: "Precios", wl: "Lista de espera", dash: "Abrir Dashboard", cta: "Acceso anticipado →" },
+    pill: "Acceso anticipado abierto — Precio fundador disponible",
+    h1a: "Despliega apps web en segundos.",
+    h1b: "Sin miedo a una factura sorpresa.",
+    lead: "Slipway ofrece a desarrolladores, startups y agencias la misma rapidez Git-to-live que ya conoces — con tarifa plana mensual, tope de gasto real, variables cifradas y rollbacks en un clic.",
+    heroCta1: "Unirme a la lista →",
+    heroCta2: "Calcular ahorro",
+    featEyebrow: "Hecho para lanzar rápido",
+    featH2: "Todo lo que necesitas, sin complicaciones",
+    featSub: "Centrado en el 90% de los flujos de despliegue que founders y agencias usan cada día.",
+    features: [
+      ["Despliegues Git y plantillas", "Conecta un repositorio con detección automática de framework o despliega desde plantillas."],
+      ["Rollback instantáneo en 1 clic", "Cada despliegue es inmutable. Vuelve a cualquier versión anterior al instante."],
+      ["Variables cifradas", "Secretos cifrados en reposo con AES-256-GCM y separados por entorno."],
+      ["CLI sin dependencias", "Publica directamente desde tu terminal o CI con tokens personales."],
+      ["Tope de gasto real", "Tarifas planas mensuales para que un pico viral nunca dispare tu factura."],
+      ["Logs de build en vivo", "Inspecciona cada paso de instalación, compilación y publicación en tiempo real."],
+    ],
+    calcEyebrow: "Calculadora de costes",
+    calcH2: "Compara tarifa plana frente a cobros por usuario",
+    calcBench: "Referencia: $20/usuario + $0.15/GB sobre 1 TB",
+    seatsLbl: "Miembros del equipo",
+    bwLbl: "Ancho de banda mensual",
+    legacyLbl: "Hosting por uso",
+    priceEyebrow: "Precios simples",
+    priceH2: "Tarifa plana mensual. Sin impuestos por usuario.",
+    priceSub: "Conoce tu factura exacta el día 1 de cada mes. Asegura precio fundador en la lista de espera.",
+    popular: "Más popular",
+    plans: [
+      { name: "Hobby", price: "$0", cadence: "/ para siempre", desc: "Lanza proyectos personales y prototipos sin tarjeta.", items: ["3 proyectos activos", "50 GB de tráfico incluido", "150 min de build / mes", "URLs de preview y rollbacks"], cta: "Unirme gratis →", href: "/es/waitlist", pop: false },
+      { name: "Indie", price: "$9", cadence: "/ mes", desc: "Todo lo que necesita un founder sin estrés por la factura.", items: ["25 proyectos activos", "500 GB tráfico (tope real)", "1.000 min de build / mes", "Dominios propios y env cifradas"], cta: "Suscribirme — $9/mes →", href: "/es/subscribe?plan=indie", pop: true },
+      { name: "Team", price: "$29", cadence: "/ mes tarifa plana", desc: "Deja de pagar $20 por cada miembro de tu equipo o agencia.", items: ["Hasta 10 usuarios incluidos", "100 proyectos activos", "2 TB de tráfico incluido", "4.000 min de build y tokens API"], cta: "Suscribirme — $29/mes →", href: "/es/subscribe?plan=team", pop: false },
+    ],
+    ctaH2: "¿Listo para un hosting predecible?",
+    ctaSub: "Únete al acceso anticipado para reservar precio fundador en la beta en la nube.",
+    wlTitle: "Lista de espera de Slipway — Hosting web con tarifa plana",
+    wlH1: "Asegura tarifa plana antes de abrir la beta pública.",
+    wlLead: "Únete a desarrolladores y agencias en España que dejan atrás facturas impredecibles. Los fundadores mantienen <strong style=\"color:#fff;\">$9/mes Indie</strong> y <strong style=\"color:#fff;\">$29/mes tarifa plana Team (10 usuarios)</strong>.",
+    wlBtn: "Unirme a la lista →",
+    wlJoining: "Enviando...",
+    wlPlaceholder: "tu@empresa.es",
+    wlCompany: "Empresa (opcional)",
+    wlNote: (c) => `${c.toLocaleString()} desarrolladores y equipos en la lista de espera`,
+    wlFoot: "¿Agencia o migración a medida? Escríbenos a",
+  },
+};
+
+function headHtml(c, title, canonical) {
+  return `<!doctype html><html lang="${c.lang}"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>${title}</title><meta name="description" content="${c.desc}" /><meta name="robots" content="index,follow" /><link rel="canonical" href="${canonical}" /><link rel="alternate" hreflang="en" href="${PUBLIC_URL}/" /><link rel="alternate" hreflang="es" href="${PUBLIC_URL}/es" /><meta property="og:title" content="${title}" /><meta property="og:description" content="${c.desc}" /><meta property="og:url" content="${canonical}" /><meta property="og:type" content="website" /><meta name="twitter:card" content="summary_large_image" /><style>${renderStyles()}</style></head>`;
+}
+
+function headerHtml(c, switchOverride) {
+  return `<header><div class="container nav"><a class="brand" href="${c.homeHref}"><span class="logo">${logoSvg(18)}</span>Slipway</a><nav class="links"><a href="${c.homeHref}#features">${c.nav.features}</a><a href="${c.homeHref}#calculator">${c.nav.calc}</a><a href="${c.homeHref}#pricing">${c.nav.pricing}</a><a href="${c.wlHref}">${c.nav.wl}</a><a class="lang-pill mono" href="${switchOverride || c.switchHref}">${c.switchLabel}</a></nav><div style="display:flex;align-items:center;gap:8px;"><a class="btn btn-ghost" style="padding:8px 13px;font-size:.84rem;" href="${DASHBOARD_URL}">${c.nav.dash}</a><a class="btn btn-white" href="${c.wlHref}">${c.nav.cta}</a></div></div></header>`;
+}
+
+function waitlistFormHtml(c, displayCount, extended = false) {
+  return `<form id="wl-form" class="wl-form"><input id="wl-email" type="email" required placeholder="${c.wlPlaceholder}" autocomplete="email" />${extended ? `<input id="wl-company" type="text" placeholder="${c.wlCompany}" style="flex:1 1 180px" />` : ""}<select id="wl-host" aria-label="Current host"><option value="Vercel">Vercel</option><option value="Netlify">Netlify</option><option value="Render">Render</option><option value="Fly.io">Fly.io</option><option value="VPS">VPS</option></select>${extended ? '<select id="wl-spend" aria-label="Monthly spend"><option value="0-20">$0–$20/mo</option><option value="20-100">$20–$100/mo</option><option value="100-500">$100–$500/mo</option><option value="500+">$500+/mo</option></select>' : ""}<button id="wl-btn" type="submit" class="btn btn-primary">${c.wlBtn}</button></form><p id="wl-msg" class="wl-msg">${c.wlNote(displayCount)}</p><script>(function(){var form=document.getElementById('wl-form');if(!form)return;form.addEventListener('submit',async function(e){e.preventDefault();var btn=document.getElementById('wl-btn');var msg=document.getElementById('wl-msg');btn.disabled=true;btn.textContent=${JSON.stringify(c.wlJoining)};msg.className='wl-msg';try{var payload={email:document.getElementById('wl-email').value,currentHost:document.getElementById('wl-host').value,company:(document.getElementById('wl-company')||{}).value||undefined,monthlySpend:(document.getElementById('wl-spend')||{}).value||undefined};var res=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data=await res.json();if(!res.ok){msg.className='wl-msg err';msg.textContent=data.error||'Error';}else{msg.className='wl-msg ok';msg.textContent='✓ '+(${JSON.stringify(c.lang)}==='es'?'¡Apuntado! Te escribiremos pronto.':'You are in! We will send early-access updates.');form.reset();}}catch{msg.className='wl-msg err';msg.textContent='Network error.';}finally{btn.disabled=false;btn.textContent=${JSON.stringify(c.wlBtn)};}});})();</script>`;
+}
+
+function footerHtml(c) {
+  return `<footer><div class="container foot"><div style="display:flex;align-items:center;gap:14px;"><a class="brand" href="${c.homeHref}" style="font-size:.95rem;"><span class="logo" style="width:26px;height:26px;">${logoSvg(15)}</span>Slipway</a><span>© ${new Date().getUTCFullYear()} Slipway</span></div><div style="display:flex;flex-wrap:wrap;gap:20px;"><a href="${c.switchHref}">${c.lang === "es" ? "English" : "Español"}</a><a href="${c.homeHref}#pricing">${c.nav.pricing}</a><a href="${c.wlHref}">${c.nav.wl}</a><a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></div></div></footer>`;
+}
+
+function landingPage(c, displayCount) {
+  const feats = c.features.map(([t, d], i) => `<div class="card"><span class="mono" style="color:#34d399;font-size:.78rem;">0${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
+  const plans = c.plans.map((p) => `<div class="card${p.pop ? " pop" : ""}">${p.pop ? `<span class="badge">${c.popular}</span>` : ""}<h3>${p.name}</h3><p>${p.desc}</p><div class="price mono">${p.price} <small>${p.cadence}</small></div><ul class="checks">${p.items.map((x) => `<li>${x}</li>`).join("")}</ul><a class="btn ${p.pop ? "btn-primary" : "btn-ghost"}" style="width:100%;" href="${p.href || c.wlHref}">${p.cta}</a></div>`).join("");
+  return `${headHtml(c, c.title, PUBLIC_URL + c.homeHref)}<body>${headerHtml(c)}<main><section class="hero grid-bg"><div class="container"><div class="pill"><span class="dot"></span>${c.pill}</div><h1>${c.h1a}<br><span>${c.h1b}</span></h1><p class="lead">${c.lead}</p><div class="actions"><a class="btn btn-primary" href="${DASHBOARD_URL}" style="padding:12px 24px;font-size:.95rem;">${c.nav.dash} →</a><a class="btn btn-ghost" href="${c.wlHref}" style="padding:12px 22px;font-size:.95rem;">${c.heroCta1}</a><a class="btn btn-ghost" href="#calculator" style="padding:12px 22px;font-size:.95rem;">${c.heroCta2}</a></div><div class="terminal"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="mono">slipway-cli</span><span class="mono" style="color:#34d399;">● ready</span></div><pre class="term-body mono"><span style="color:#71717a;">$</span> <span style="color:#fff;">npx slipway deploy ./dist --project acme-launch</span>\n<span style="color:#71717a;">  ▸</span> Uploading 4 static assets (12.4 KB)...\n<span style="color:#71717a;">  ▸</span> Verified checksum &amp; encrypted env scope\n<span style="color:#34d399;">  ✓</span> Production live in 0.8s → <span style="color:#6ee7b7;text-decoration:underline;">https://acme-launch.slipway.app</span></pre></div></div></section><section id="features" class="band"><div class="container"><p class="eyebrow mono">${c.featEyebrow}</p><h2>${c.featH2}</h2><p class="sub">${c.featSub}</p><div class="grid-3">${feats}</div></div></section><section id="calculator" class="band"><div class="container"><div class="card" style="padding:32px;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--border);"><div><p class="eyebrow mono">${c.calcEyebrow}</p><h2 style="font-size:1.6rem;">${c.calcH2}</h2></div><span style="font-size:.78rem;color:#71717a;">${c.calcBench}</span></div><div class="calc-grid"><div style="display:grid;gap:22px;"><div><div class="range-label"><span>${c.seatsLbl}</span><strong class="mono" id="seat-out">4</strong></div><input id="seat-in" type="range" min="1" max="10" value="4" /></div><div><div class="range-label"><span>${c.bwLbl}</span><strong class="mono" id="bw-out">800 GB</strong></div><input id="bw-in" type="range" min="50" max="2000" step="50" value="800" /></div></div><div class="stat-pair"><div class="stat"><div style="font-size:.8rem;color:#a1a1aa;">${c.legacyLbl}</div><div class="num mono" id="legacy-cost">$80<small>/mo</small></div></div><div class="stat good"><div style="font-size:.8rem;color:#6ee7b7;" id="plan-name">Slipway Team</div><div class="num mono" id="sw-cost">$29<small>/mo</small></div><div style="font-size:.78rem;color:#34d399;font-weight:600;" id="save-out">Save $612/yr</div></div></div></div></div></div><script>(function(){var s=document.getElementById('seat-in'),b=document.getElementById('bw-in'),es=${c.lang === "es"};function upd(){var seats=+s.value,bw=+b.value;document.getElementById('seat-out').textContent=seats;document.getElementById('bw-out').textContent=bw>=1000?(bw/1000).toFixed(1)+' TB':bw+' GB';var leg=Math.round(seats*20+Math.max(0,bw-1000)*0.15);var p=(seats<=1&&bw<=50)?{n:'Slipway Hobby',c:0}:(seats<=1&&bw<=500)?{n:'Slipway Indie',c:9}:{n:'Slipway Team',c:29};var diff=Math.max(0,leg-p.c);document.getElementById('legacy-cost').innerHTML='$'+leg+'<small>'+(es?'/mes':'/mo')+'</small>';document.getElementById('plan-name').textContent=p.n;document.getElementById('sw-cost').innerHTML='$'+p.c+'<small>'+(es?'/mes':'/mo')+'</small>';document.getElementById('save-out').textContent=diff>0?(es?'Ahorras $':'Save $')+(diff*12).toLocaleString()+(es?'/año':'/yr'):(es?'Plan gratis':'Free tier');}s.addEventListener('input',upd);b.addEventListener('input',upd);upd();})();</script></section><section id="pricing" class="band"><div class="container"><div style="text-align:center;max-width:600px;margin:0 auto;"><p class="eyebrow mono">${c.priceEyebrow}</p><h2>${c.priceH2}</h2><p class="sub" style="margin-left:auto;margin-right:auto;">${c.priceSub}</p></div><div class="grid-3">${plans}</div></div></section><section class="container" style="padding:84px 24px;"><div class="cta-box"><h2>${c.ctaH2}</h2><p class="sub" style="margin:12px auto 0;text-align:center;">${c.ctaSub}</p>${waitlistFormHtml(c, displayCount, false)}</div></section></main>${footerHtml(c)}</body></html>`;
+}
+
+function waitlistPage(c, displayCount) {
+  return `${headHtml(c, c.wlTitle, PUBLIC_URL + c.wlHref)}<body class="grid-bg">${headerHtml(c, c.lang === "es" ? "/waitlist" : "/es/waitlist")}<main class="container" style="padding:90px 24px 110px;text-align:center;max-width:760px;"><div class="pill"><span class="dot"></span>${c.nav.wl}</div><h1 style="font-size:clamp(2.1rem,5vw,3.3rem);max-width:19ch;">${c.wlH1}</h1><p class="lead">${c.wlLead}</p>${waitlistFormHtml(c, displayCount, true)}<p style="margin-top:42px;font-size:.82rem;color:#71717a;">${c.wlFoot} <a href="mailto:${SUPPORT_EMAIL}" style="color:#34d399;text-decoration:underline;">${SUPPORT_EMAIL}</a></p></main>${footerHtml(c)}</body></html>`;
+}
+
+function subscribePage(c, selectedPlan = "indie", isSuccess = false) {
+  const es = c.lang === "es";
+  const plan = selectedPlan === "team" ? "team" : "indie";
+  const title = es ? "Suscríbete a Slipway — Pago seguro mensual" : "Subscribe to Slipway — Flat monthly billing";
+  const successBanner = isSuccess
+    ? `<div class="card" style="margin-top:24px;border-color:rgba(16,185,129,.65);background:rgba(16,185,129,.1);text-align:center;"><strong style="color:#6ee7b7;font-size:1.05rem;">✓ ${es ? "¡Bienvenido a Slipway! Tu suscripción está activa." : "Welcome to Slipway! Your subscription is active."}</strong><p style="margin:8px 0 14px;font-size:.9rem;color:#d4d4d8;">${es ? "Te hemos enviado el recibo por email. Puedes gestionar tu plan, tarjeta o facturas cuando quieras." : "We've sent your receipt by email. You can manage your plan, card, or invoices anytime."}</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;"><a class="btn btn-primary" href="${DASHBOARD_URL}">${es ? "Abrir Dashboard →" : "Open Dashboard →"}</a><a class="btn btn-ghost" href="${CUSTOMER_PORTAL_URL}" target="_blank" rel="noopener">${es ? "Gestionar suscripción y facturas" : "Manage subscription & invoices"}</a></div></div>`
+    : "";
+  return `${headHtml(c, title, PUBLIC_URL + (es ? "/es/subscribe" : "/subscribe"))}<body class="grid-bg">${headerHtml(c, es ? "/subscribe?plan=" + plan : "/es/subscribe?plan=" + plan)}<main class="container" style="padding:76px 24px 100px;max-width:720px;"><div style="text-align:center;"><div class="pill"><span class="dot"></span>${es ? "Suscripción mensual · Cancela cuando quieras" : "Monthly subscription · Cancel anytime"}</div><h1 style="font-size:clamp(2rem,4.8vw,3rem);max-width:18ch;">${es ? "Suscríbete a Slipway" : "Subscribe to Slipway"}</h1><p class="lead">${es ? "Tarifa plana mensual con tope de gasto real. Pagos seguros con tarjeta vía Stripe." : "Flat monthly billing with hard spending caps. Secure card checkout via Stripe."}</p></div>${successBanner}<div class="stat-pair" style="margin-top:34px;"><button type="button" id="pick-indie" class="stat ${plan === "indie" ? "good" : ""}" style="text-align:left;cursor:pointer;color:#fff;width:100%;"><div style="font-size:.82rem;color:#6ee7b7;font-weight:700;">INDIE</div><div class="num mono">$9<small style="font-size:.9rem;color:#a1a1aa;font-weight:400;">/${es ? "mes" : "mo"}</small></div><div style="font-size:.8rem;color:#a1a1aa;margin-top:6px;">${es ? "25 proyectos · 500 GB tráfico" : "25 projects · 500 GB bandwidth"}</div></button><button type="button" id="pick-team" class="stat ${plan === "team" ? "good" : ""}" style="text-align:left;cursor:pointer;color:#fff;width:100%;"><div style="font-size:.82rem;color:#6ee7b7;font-weight:700;">TEAM FLAT</div><div class="num mono">$29<small style="font-size:.9rem;color:#a1a1aa;font-weight:400;">/${es ? "mes" : "mo"}</small></div><div style="font-size:.8rem;color:#a1a1aa;margin-top:6px;">${es ? "10 usuarios · 100 proyectos · 2 TB" : "10 seats · 100 projects · 2 TB"}</div></button></div><form id="sub-form" class="card" style="margin-top:22px;padding:28px;display:grid;gap:14px;"><label style="font-size:.82rem;color:#a1a1aa;">${es ? "Email para tu factura y acceso" : "Email for receipt & workspace access"}</label><input id="sub-email" type="email" required placeholder="${es ? "tu@empresa.es" : "founder@company.com"}" style="padding:12px 15px;border-radius:10px;border:1px solid var(--border);background:#18181b;color:#fff;font-size:.95rem;" /><button id="sub-btn" type="submit" class="btn btn-primary" style="width:100%;padding:13px 20px;font-size:.95rem;"></button><p id="sub-msg" class="wl-msg" style="text-align:center;margin:4px 0 0;">${es ? "Pago seguro con Stripe · Cancela en cualquier momento" : "Secure checkout via Stripe · Cancel anytime"}</p></form><p style="text-align:center;margin-top:22px;font-size:.85rem;color:#a1a1aa;">${es ? "¿Ya tienes suscripción?" : "Already subscribed?"} <a href="${CUSTOMER_PORTAL_URL}" target="_blank" rel="noopener" style="color:#34d399;text-decoration:underline;">${es ? "Gestionar plan, tarjeta y facturas →" : "Manage plan, card & invoices →"}</a></p><script>(function(){var plan=${JSON.stringify(plan)},es=${es};var btn=document.getElementById('sub-btn'),pi=document.getElementById('pick-indie'),pt=document.getElementById('pick-team'),msg=document.getElementById('sub-msg');function sync(){pi.className='stat'+(plan==='indie'?' good':'');pt.className='stat'+(plan==='team'?' good':'');btn.textContent=es?'Suscribirme y pagar $'+(plan==='indie'?9:29)+'/mes →':'Subscribe & pay $'+(plan==='indie'?9:29)+'/mo →';}pi.onclick=function(){plan='indie';sync();};pt.onclick=function(){plan='team';sync();};sync();document.getElementById('sub-form').addEventListener('submit',async function(e){e.preventDefault();btn.disabled=true;msg.className='wl-msg';try{var res=await fetch('/api/billing/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({planId:plan,email:document.getElementById('sub-email').value})});var data=await res.json();if(data.url){location.href=data.url;return;}msg.className='wl-msg '+(res.ok?'ok':'err');msg.textContent=data.message||data.error||'Error';}catch{msg.className='wl-msg err';msg.textContent='Network error.';}finally{btn.disabled=false;sync();}});})();</script></main>${footerHtml(c)}</body></html>`;
+}
+
+async function getWaitlistCount(env) {
+  try {
+    const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM waitlist").first();
+    return Number(row?.count ?? 0);
+  } catch (err) {
+    console.error(JSON.stringify({ event: "waitlist_count_error", error: String(err) }));
+    return 0;
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    if (path === "/robots.txt") {
+      return new Response(`User-agent: *\nAllow: /\nSitemap: ${PUBLIC_URL}/sitemap.xml\n`, {
+        headers: { "Content-Type": "text/plain; charset=utf-8", ...SECURITY_HEADERS },
+      });
+    }
+
+    if (path === "/sitemap.xml") {
+      const today = new Date().toISOString().slice(0, 10);
+      return new Response(
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${PUBLIC_URL}/</loc><lastmod>${today}</lastmod><priority>1.0</priority></url><url><loc>${PUBLIC_URL}/es</loc><lastmod>${today}</lastmod><priority>1.0</priority></url><url><loc>${PUBLIC_URL}/waitlist</loc><lastmod>${today}</lastmod><priority>0.9</priority></url><url><loc>${PUBLIC_URL}/es/waitlist</loc><lastmod>${today}</lastmod><priority>0.9</priority></url></urlset>`,
+        { headers: { "Content-Type": "application/xml; charset=utf-8", ...SECURITY_HEADERS } }
+      );
+    }
+
+    if (path === "/api/health" && request.method === "GET") {
+      const realCount = await getWaitlistCount(env);
+      return json({ ok: true, service: "Slipway", publicUrl: PUBLIC_URL, languages: ["en", "es"], waitlistSignups: realCount });
+    }
+
+    if (path === "/api/waitlist" && request.method === "GET") {
+      const realCount = await getWaitlistCount(env);
+      return json({ count: realCount + BASE_WAITLIST_DISPLAY, realCount });
+    }
+
+    if (path === "/api/waitlist" && request.method === "POST") {
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Invalid JSON payload." }, 400); }
+      const email = String(body?.email ?? "").trim().toLowerCase();
+      if (!email || email.length > 180 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return json({ error: "Please enter a valid email address." }, 400);
+      }
+      const currentHost = body?.currentHost ? String(body.currentHost).trim().slice(0, 60) : null;
+      const monthlySpend = body?.monthlySpend ? String(body.monthlySpend).trim().slice(0, 40) : null;
+      const company = body?.company ? String(body.company).trim().slice(0, 100) : null;
+      try {
+        const existing = await env.DB.prepare("SELECT id FROM waitlist WHERE email = ?").bind(email).first();
+        if (existing) return json({ ok: true, alreadyJoined: true, message: "You're already on the list!" });
+        const id = "wl_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+        await env.DB.prepare("INSERT INTO waitlist (id, email, current_host, monthly_spend, company, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(id, email, currentHost, monthlySpend, company, new Date().toISOString())
+          .run();
+        const realCount = await getWaitlistCount(env);
+        return json({ ok: true, count: realCount + BASE_WAITLIST_DISPLAY, message: "You're in! We'll send early-access updates to your inbox." });
+      } catch (err) {
+        console.error(JSON.stringify({ event: "waitlist_insert_error", error: String(err) }));
+        return json({ error: "Could not save your signup right now." }, 500);
+      }
+    }
+
+    if (path === "/api/billing/checkout" && request.method === "POST") {
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
+      const planId = body?.planId === "team" ? "team" : body?.planId === "indie" ? "indie" : null;
+      if (!planId) return json({ error: "Choose Indie or Team plan." }, 400);
+      const email = String(body?.email ?? "").trim().toLowerCase();
+      if (email && (email.length > 180 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+        return json({ error: "Invalid email address." }, 400);
+      }
+      const rawLink = planId === "indie" ? env.STRIPE_INDIE_LINK : env.STRIPE_TEAM_LINK;
+      if (rawLink && /^https:\/\/buy\.stripe\.com\//i.test(rawLink)) {
+        const payUrl = new URL(rawLink);
+        if (email) payUrl.searchParams.set("prefilled_email", email);
+        return json({ configured: true, url: payUrl.toString() });
+      }
+      if (email) {
+        const tag = planId === "indie" ? "subscribe:indie-9" : "subscribe:team-29";
+        try {
+          const ex = await env.DB.prepare("SELECT id FROM waitlist WHERE email = ?").bind(email).first();
+          if (ex) {
+            await env.DB.prepare("UPDATE waitlist SET monthly_spend = ? WHERE email = ?").bind(tag, email).run();
+          } else {
+            const id = "wl_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+            await env.DB.prepare("INSERT INTO waitlist (id, email, current_host, monthly_spend, company, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+              .bind(id, email, "direct-subscribe", tag, null, new Date().toISOString()).run();
+          }
+        } catch (err) {
+          console.error(JSON.stringify({ event: "subscribe_reserve_error", error: String(err) }));
+        }
+      }
+      return json({
+        configured: false,
+        reserved: Boolean(email),
+        message: email
+          ? `Subscription request saved for ${planId === "indie" ? "Indie ($9/mo)" : "Team ($29/mo)"}! We'll send your Stripe checkout link as soon as live card payments are connected.`
+          : `Card checkout is being connected via Stripe — email ${SUPPORT_EMAIL} to activate immediately.`,
+      });
+    }
+
+    if (path === "/es/subscribe" && request.method === "GET") return html(subscribePage(COPY.es, url.searchParams.get("plan") || "indie", url.searchParams.get("success") === "1"));
+    if (path === "/subscribe" && request.method === "GET") return html(subscribePage(COPY.en, url.searchParams.get("plan") || "indie", url.searchParams.get("success") === "1"));
+    if (path === "/es/waitlist" && request.method === "GET") return html(waitlistPage(COPY.es, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY));
+    if (path === "/waitlist" && request.method === "GET") return html(waitlistPage(COPY.en, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY));
+    if ((path === "/es" || path === "/es/") && request.method === "GET") return html(landingPage(COPY.es, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY));
+    if ((path === "/" || path === "/index.html") && request.method === "GET") return html(landingPage(COPY.en, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY));
+
+    return new Response("Not Found", { status: 404, headers: SECURITY_HEADERS });
+  },
+};

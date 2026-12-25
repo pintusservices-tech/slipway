@@ -1,0 +1,13 @@
+node_modules
+.next
+.slipway
+.git
+.env
+.env.*
+!.env.example
+brand-assets
+email-templates
+cloudflare-worker
+*.md
+*.log
+.DS_Store

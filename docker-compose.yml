@@ -1,0 +1,22 @@
+services:
+  slipway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: slipway-dashboard
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      SLIPWAY_DATA_DIR: /data
+      SLIPWAY_ALLOW_GIT_BUILDS: "false"
+      FORCE_SECURE_COOKIES: "1"
+      NEXT_PUBLIC_STRIPE_INDIE_URL: "https://buy.stripe.com/00w7sD8lO5F4dme7qS0Ny04"
+      NEXT_PUBLIC_STRIPE_TEAM_URL: "https://buy.stripe.com/00wbITby09Vkdme4eG0Ny02"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
+    volumes:
+      - slipway_data:/data
+
+volumes:
+  slipway_data:
