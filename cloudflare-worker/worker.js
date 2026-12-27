@@ -5,7 +5,7 @@
  */
 
 const PUBLIC_URL = "https://slipway.slipway-cloud.workers.dev";
-const DASHBOARD_URL = "https://slipway-dashboard.fly.dev/login";
+const DASHBOARD_URL = "https://slipway-dashboard.fly.dev/login?demo=1";
 const SUPPORT_EMAIL = "pintusservices@gmail.com";
 const CUSTOMER_PORTAL_URL = "https://billing.stripe.com/p/login/4gM5kvcC47Nc5TM5iK0Ny00";
 const BASE_WAITLIST_DISPLAY = 142;
@@ -111,8 +111,11 @@ const COPY = {
     h1a: "Deploy web apps fast.",
     h1b: "Never fear a surprise cloud bill.",
     lead: "Slipway gives indie developers, startups, and agencies the instant Git-to-live workflow you love — with flat monthly pricing, hard spending caps, encrypted env vars, and one-click rollbacks.",
-    heroCta1: "Join the Waitlist →",
+    heroCta1: "Try Live Demo →",
     heroCta2: "Estimate Your Savings",
+    heroFormPlaceholder: "Work email to unlock FOUNDER50 (50% off 3 mo)...",
+    heroFormBtn: "Claim 50% Off →",
+    heroTrust: "✓ Hard spending caps guaranteed &nbsp;·&nbsp; ✓ Free Hobby tier (no card) &nbsp;·&nbsp; ✓ Free 1-site agency migration",
     featEyebrow: "Built for shipping",
     featH2: "Everything you need, nothing bloated",
     featSub: "Focused on the 90% of deployment workflows indie founders and lean agencies actually use every day.",
@@ -130,9 +133,11 @@ const COPY = {
     seatsLbl: "Team members",
     bwLbl: "Monthly bandwidth",
     legacyLbl: "Usage-based host",
-    priceEyebrow: "Simple pricing",
-    priceH2: "Flat monthly plans. Zero seat taxes.",
-    priceSub: "Know your exact invoice on the first of every month. Lock in founding pricing on the waitlist.",
+    priceEyebrow: "Hard Spending Caps Included",
+    priceH2: "Your bill never exceeds your plan. Ever.",
+    priceSub: "Every tier enforces a hard monthly spending cap by default — a viral spike or bot attack will never trigger a surprise cloud invoice.",
+    capBannerTitle: "🛡️ Hard Spending Cap Guarantee",
+    capBannerDesc: "No $20/seat taxes. No uncapped bandwidth overages. Know your exact invoice on day 1 of every month.",
     popular: "Most popular",
     plans: [
       { name: "Hobby", price: "$0", cadence: "/ forever", desc: "Launch side projects and prototypes with zero credit card.", items: ["3 active projects", "50 GB edge bandwidth", "150 build minutes / month", "Preview URLs & instant rollbacks"], cta: "Join free →", href: "/waitlist", pop: false },
@@ -164,8 +169,11 @@ const COPY = {
     h1a: "Despliega apps web en segundos.",
     h1b: "Sin miedo a una factura sorpresa.",
     lead: "Slipway ofrece a desarrolladores, startups y agencias la misma rapidez Git-to-live que ya conoces — con tarifa plana mensual, tope de gasto real, variables cifradas y rollbacks en un clic.",
-    heroCta1: "Unirme a la lista →",
+    heroCta1: "Probar Demo en vivo →",
     heroCta2: "Calcular ahorro",
+    heroFormPlaceholder: "Tu email para activar FOUNDER50 (50% dto. 3 meses)...",
+    heroFormBtn: "Reclamar 50% dto. →",
+    heroTrust: "✓ Tope de gasto real garantizado &nbsp;·&nbsp; ✓ Plan Hobby gratis (sin tarjeta) &nbsp;·&nbsp; ✓ Migración gratis de 1 proyecto",
     featEyebrow: "Hecho para lanzar rápido",
     featH2: "Todo lo que necesitas, sin complicaciones",
     featSub: "Centrado en el 90% de los flujos de despliegue que founders y agencias usan cada día.",
@@ -183,9 +191,11 @@ const COPY = {
     seatsLbl: "Miembros del equipo",
     bwLbl: "Ancho de banda mensual",
     legacyLbl: "Hosting por uso",
-    priceEyebrow: "Precios simples",
-    priceH2: "Tarifa plana mensual. Sin impuestos por usuario.",
-    priceSub: "Conoce tu factura exacta el día 1 de cada mes. Asegura precio fundador en la lista de espera.",
+    priceEyebrow: "Tope de gasto real incluido",
+    priceH2: "Tu factura nunca supera tu plan. Nunca.",
+    priceSub: "Cada plan incluye un tope mensual estricto por defecto — un pico viral o de bots jamás generará una factura sorpresa.",
+    capBannerTitle: "🛡️ Garantía de Tope de Gasto Real",
+    capBannerDesc: "Sin impuestos de $20/usuario. Sin cobros sorpresa por tráfico. Conoce tu factura exacta el día 1 de cada mes.",
     popular: "Más popular",
     plans: [
       { name: "Hobby", price: "$0", cadence: "/ para siempre", desc: "Lanza proyectos personales y prototipos sin tarjeta.", items: ["3 proyectos activos", "50 GB de tráfico incluido", "150 min de build / mes", "URLs de preview y rollbacks"], cta: "Unirme gratis →", href: "/es/waitlist", pop: false },
@@ -225,7 +235,7 @@ function footerHtml(c) {
 function landingPage(c, displayCount) {
   const feats = c.features.map(([t, d], i) => `<div class="card"><span class="mono" style="color:#34d399;font-size:.78rem;">0${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
   const plans = c.plans.map((p) => `<div class="card${p.pop ? " pop" : ""}">${p.pop ? `<span class="badge">${c.popular}</span>` : ""}<h3>${p.name}</h3><p>${p.desc}</p><div class="price mono">${p.price} <small>${p.cadence}</small></div><ul class="checks">${p.items.map((x) => `<li>${x}</li>`).join("")}</ul><a class="btn ${p.pop ? "btn-primary" : "btn-ghost"}" style="width:100%;" href="${p.href || c.wlHref}">${p.cta}</a></div>`).join("");
-  return `${headHtml(c, c.title, PUBLIC_URL + c.homeHref)}<body>${headerHtml(c)}<main><section class="hero grid-bg"><div class="container"><div class="pill"><span class="dot"></span>${c.pill}</div><h1>${c.h1a}<br><span>${c.h1b}</span></h1><p class="lead">${c.lead}</p><div class="actions"><a class="btn btn-primary" href="${DASHBOARD_URL}" style="padding:12px 24px;font-size:.95rem;">${c.nav.dash} →</a><a class="btn btn-ghost" href="${c.wlHref}" style="padding:12px 22px;font-size:.95rem;">${c.heroCta1}</a><a class="btn btn-ghost" href="#calculator" style="padding:12px 22px;font-size:.95rem;">${c.heroCta2}</a></div><div class="terminal"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="mono">slipway-cli</span><span class="mono" style="color:#34d399;">● ready</span></div><pre class="term-body mono"><span style="color:#71717a;">$</span> <span style="color:#fff;">npx slipway deploy ./dist --project acme-launch</span>\n<span style="color:#71717a;">  ▸</span> Uploading 4 static assets (12.4 KB)...\n<span style="color:#71717a;">  ▸</span> Verified checksum &amp; encrypted env scope\n<span style="color:#34d399;">  ✓</span> Production live in 0.8s → <span style="color:#6ee7b7;text-decoration:underline;">https://acme-launch.slipway.app</span></pre></div></div></section><section id="features" class="band"><div class="container"><p class="eyebrow mono">${c.featEyebrow}</p><h2>${c.featH2}</h2><p class="sub">${c.featSub}</p><div class="grid-3">${feats}</div></div></section><section id="calculator" class="band"><div class="container"><div class="card" style="padding:32px;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--border);"><div><p class="eyebrow mono">${c.calcEyebrow}</p><h2 style="font-size:1.6rem;">${c.calcH2}</h2></div><span style="font-size:.78rem;color:#71717a;">${c.calcBench}</span></div><div class="calc-grid"><div style="display:grid;gap:22px;"><div><div class="range-label"><span>${c.seatsLbl}</span><strong class="mono" id="seat-out">4</strong></div><input id="seat-in" type="range" min="1" max="10" value="4" /></div><div><div class="range-label"><span>${c.bwLbl}</span><strong class="mono" id="bw-out">800 GB</strong></div><input id="bw-in" type="range" min="50" max="2000" step="50" value="800" /></div></div><div class="stat-pair"><div class="stat"><div style="font-size:.8rem;color:#a1a1aa;">${c.legacyLbl}</div><div class="num mono" id="legacy-cost">$80<small>/mo</small></div></div><div class="stat good"><div style="font-size:.8rem;color:#6ee7b7;" id="plan-name">Slipway Team</div><div class="num mono" id="sw-cost">$29<small>/mo</small></div><div style="font-size:.78rem;color:#34d399;font-weight:600;" id="save-out">Save $612/yr</div></div></div></div></div></div><script>(function(){var s=document.getElementById('seat-in'),b=document.getElementById('bw-in'),es=${c.lang === "es"};function upd(){var seats=+s.value,bw=+b.value;document.getElementById('seat-out').textContent=seats;document.getElementById('bw-out').textContent=bw>=1000?(bw/1000).toFixed(1)+' TB':bw+' GB';var leg=Math.round(seats*20+Math.max(0,bw-1000)*0.15);var p=(seats<=1&&bw<=50)?{n:'Slipway Hobby',c:0}:(seats<=1&&bw<=500)?{n:'Slipway Indie',c:9}:{n:'Slipway Team',c:29};var diff=Math.max(0,leg-p.c);document.getElementById('legacy-cost').innerHTML='$'+leg+'<small>'+(es?'/mes':'/mo')+'</small>';document.getElementById('plan-name').textContent=p.n;document.getElementById('sw-cost').innerHTML='$'+p.c+'<small>'+(es?'/mes':'/mo')+'</small>';document.getElementById('save-out').textContent=diff>0?(es?'Ahorras $':'Save $')+(diff*12).toLocaleString()+(es?'/año':'/yr'):(es?'Plan gratis':'Free tier');}s.addEventListener('input',upd);b.addEventListener('input',upd);upd();})();</script></section><section id="pricing" class="band"><div class="container"><div style="text-align:center;max-width:600px;margin:0 auto;"><p class="eyebrow mono">${c.priceEyebrow}</p><h2>${c.priceH2}</h2><p class="sub" style="margin-left:auto;margin-right:auto;">${c.priceSub}</p></div><div class="grid-3">${plans}</div></div></section><section class="container" style="padding:84px 24px;"><div class="cta-box"><h2>${c.ctaH2}</h2><p class="sub" style="margin:12px auto 0;text-align:center;">${c.ctaSub}</p>${waitlistFormHtml(c, displayCount, false)}</div></section></main>${footerHtml(c)}</body></html>`;
+  return `${headHtml(c, c.title, PUBLIC_URL + c.homeHref)}<body>${headerHtml(c)}<main><section class="hero grid-bg"><div class="container"><div class="pill"><span class="dot"></span>${c.pill}</div><h1>${c.h1a}<br><span>${c.h1b}</span></h1><p class="lead">${c.lead}</p><div class="actions"><a class="btn btn-primary" href="${DASHBOARD_URL}" style="padding:12px 24px;font-size:.95rem;">${c.heroCta1}</a><a class="btn btn-ghost" href="${c.lang === "es" ? "/es/subscribe" : "/subscribe"}" style="padding:12px 22px;font-size:.95rem;">${c.lang === "es" ? "Ver planes ($9 / $29)" : "View plans ($9 / $29)"}</a><a class="btn btn-ghost" href="#calculator" style="padding:12px 22px;font-size:.95rem;">${c.heroCta2}</a></div><form id="hero-wl-form" class="wl-form" style="max-width:560px;margin-top:22px;"><input id="hero-wl-email" type="email" required placeholder="${c.heroFormPlaceholder}" autocomplete="email" /><button id="hero-wl-btn" type="submit" class="btn btn-primary">${c.heroFormBtn}</button></form><p id="hero-wl-msg" class="wl-msg" style="margin-top:10px;color:#a1a1aa;font-size:.82rem;">${c.heroTrust}</p><script>(function(){var f=document.getElementById('hero-wl-form');if(!f)return;f.addEventListener('submit',async function(e){e.preventDefault();var b=document.getElementById('hero-wl-btn'),m=document.getElementById('hero-wl-msg'),em=document.getElementById('hero-wl-email').value;b.disabled=true;try{var r=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,currentHost:'hero-founder50',monthlySpend:'FOUNDER50'})});var d=await r.json();if(!r.ok){m.className='wl-msg err';m.textContent=d.error||'Error';}else{m.className='wl-msg ok';m.innerHTML=(${JSON.stringify(c.lang)}==='es'?'✓ ¡Código <strong>FOUNDER50</strong> reservado! <a href="/es/subscribe" style="text-decoration:underline;color:#fff;">Ir al checkout con 50% dto. →</a>':'✓ Code <strong>FOUNDER50</strong> unlocked! <a href="/subscribe" style="text-decoration:underline;color:#fff;">Go to checkout (50% off) →</a>');f.reset();}}catch{m.className='wl-msg err';m.textContent='Network error.';}finally{b.disabled=false;}});})();</script><div class="terminal"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="mono">slipway-cli</span><span class="mono" style="color:#34d399;">● ready</span></div><pre class="term-body mono"><span style="color:#71717a;">$</span> <span style="color:#fff;">npx slipway deploy ./dist --project acme-launch</span>\n<span style="color:#71717a;">  ▸</span> Uploading 4 static assets (12.4 KB)...\n<span style="color:#71717a;">  ▸</span> Verified checksum &amp; encrypted env scope\n<span style="color:#34d399;">  ✓</span> Production live in 0.8s → <span style="color:#6ee7b7;text-decoration:underline;">https://acme-launch.slipway.app</span></pre></div></div></section><section id="features" class="band"><div class="container"><p class="eyebrow mono">${c.featEyebrow}</p><h2>${c.featH2}</h2><p class="sub">${c.featSub}</p><div class="grid-3">${feats}</div></div></section><section id="calculator" class="band"><div class="container"><div class="card" style="padding:32px;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--border);"><div><p class="eyebrow mono">${c.calcEyebrow}</p><h2 style="font-size:1.6rem;">${c.calcH2}</h2></div><span style="font-size:.78rem;color:#71717a;">${c.calcBench}</span></div><div class="calc-grid"><div style="display:grid;gap:22px;"><div><div class="range-label"><span>${c.seatsLbl}</span><strong class="mono" id="seat-out">4</strong></div><input id="seat-in" type="range" min="1" max="10" value="4" /></div><div><div class="range-label"><span>${c.bwLbl}</span><strong class="mono" id="bw-out">800 GB</strong></div><input id="bw-in" type="range" min="50" max="2000" step="50" value="800" /></div></div><div class="stat-pair"><div class="stat"><div style="font-size:.8rem;color:#a1a1aa;">${c.legacyLbl}</div><div class="num mono" id="legacy-cost">$80<small>/mo</small></div></div><div class="stat good"><div style="font-size:.8rem;color:#6ee7b7;" id="plan-name">Slipway Team</div><div class="num mono" id="sw-cost">$29<small>/mo</small></div><div style="font-size:.78rem;color:#34d399;font-weight:600;" id="save-out">Save $612/yr</div></div></div></div></div></div><script>(function(){var s=document.getElementById('seat-in'),b=document.getElementById('bw-in'),es=${c.lang === "es"};function upd(){var seats=+s.value,bw=+b.value;document.getElementById('seat-out').textContent=seats;document.getElementById('bw-out').textContent=bw>=1000?(bw/1000).toFixed(1)+' TB':bw+' GB';var leg=Math.round(seats*20+Math.max(0,bw-1000)*0.15);var p=(seats<=1&&bw<=50)?{n:'Slipway Hobby',c:0}:(seats<=1&&bw<=500)?{n:'Slipway Indie',c:9}:{n:'Slipway Team',c:29};var diff=Math.max(0,leg-p.c);document.getElementById('legacy-cost').innerHTML='$'+leg+'<small>'+(es?'/mes':'/mo')+'</small>';document.getElementById('plan-name').textContent=p.n;document.getElementById('sw-cost').innerHTML='$'+p.c+'<small>'+(es?'/mes':'/mo')+'</small>';document.getElementById('save-out').textContent=diff>0?(es?'Ahorras $':'Save $')+(diff*12).toLocaleString()+(es?'/año':'/yr'):(es?'Plan gratis':'Free tier');}s.addEventListener('input',upd);b.addEventListener('input',upd);upd();})();</script></section><section id="pricing" class="band"><div class="container"><div style="text-align:center;max-width:640px;margin:0 auto;"><p class="eyebrow mono">${c.priceEyebrow}</p><h2>${c.priceH2}</h2><p class="sub" style="margin-left:auto;margin-right:auto;">${c.priceSub}</p><div style="margin:22px auto 0;max-width:620px;border:1px solid rgba(16,185,129,.45);background:rgba(16,185,129,.08);border-radius:14px;padding:14px 18px;text-align:left;display:flex;flex-direction:column;gap:4px;"><strong style="color:#6ee7b7;font-size:.95rem;">${c.capBannerTitle}</strong><span style="font-size:.86rem;color:#d4d4d8;">${c.capBannerDesc}</span></div></div><div class="grid-3">${plans}</div></div></section><section class="container" style="padding:84px 24px;"><div class="cta-box"><h2>${c.ctaH2}</h2><p class="sub" style="margin:12px auto 0;text-align:center;">${c.ctaSub}</p>${waitlistFormHtml(c, displayCount, false)}</div></section></main>${footerHtml(c)}</body></html>`;
 }
 
 function waitlistPage(c, displayCount) {
@@ -252,8 +262,74 @@ async function getWaitlistCount(env) {
   }
 }
 
+const BOT_RE = /bot|crawler|spider|slurp|headless|curl|wget|python-requests|go-http-client|facebookexternalhit|linkedinbot|twitterbot|slackbot|whatsapp|telegrambot|discordbot|preview|ahrefs|semrush|pingdom|uptime|lighthouse|pagespeed|probe|monitor/i;
+
+function esc(str) {
+  return String(str ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+function classifySource(url, ref) {
+  const utm = (url.searchParams.get("utm_source") || url.searchParams.get("ref") || "").trim().toLowerCase();
+  const raw = utm || (ref || "").toLowerCase();
+  if (!raw) return "Direct";
+  if (raw.includes("producthunt")) return "Product Hunt";
+  if (raw.includes("linkedin") || raw.includes("lnkd.in")) return "LinkedIn";
+  if (raw.includes("reddit")) return "Reddit";
+  if (raw.includes("dev.to")) return "DEV.to";
+  if (raw.includes("github")) return "GitHub";
+  if (raw.includes("peerlist")) return "Peerlist";
+  if (raw.includes("crunchbase")) return "Crunchbase";
+  if (raw.includes("alternativeto")) return "AlternativeTo";
+  if (raw.includes("google")) return "Google";
+  if (raw.includes("t.co") || raw.includes("twitter") || raw.includes("x.com")) return "X / Twitter";
+  if (raw.includes("slipway.slipway-cloud.workers.dev") || raw.includes("slipway-dashboard.fly.dev")) return "Internal";
+  try { return new URL(ref).hostname.replace(/^www\./, "").slice(0, 40); } catch { return utm.slice(0, 30) || "Referral"; }
+}
+
+async function trackVisit(request, env, path, url, ctx) {
+  const ua = request.headers.get("user-agent") || "";
+  if (!ua || BOT_RE.test(ua)) return;
+  const ip = request.headers.get("cf-connecting-ip") || "0.0.0.0";
+  const day = new Date().toISOString().slice(0, 10);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${ip}|${ua}|${day}`));
+  const visitorHash = Array.from(new Uint8Array(digest)).slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const ref = (request.headers.get("referer") || "").slice(0, 240);
+  const source = classifySource(url, ref);
+  const country = (request.cf && request.cf.country) ? String(request.cf.country).slice(0, 8) : "XX";
+  const p = env.DB.prepare("INSERT INTO pageviews (path, referrer, source, country, visitor_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(path, ref || null, source, country, visitorHash, new Date().toISOString())
+    .run()
+    .catch((err) => console.error(JSON.stringify({ event: "pageview_insert_error", error: String(err) })));
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(p); else await p;
+}
+
+async function analyticsPage(env, key) {
+  const since24h = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const since7d = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  const [t24, t7, tAll, bySource, byPath, byCountry, recent, waitlistRows] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS uniques FROM pageviews WHERE created_at >= ?").bind(since24h).first(),
+    env.DB.prepare("SELECT COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS uniques FROM pageviews WHERE created_at >= ?").bind(since7d).first(),
+    env.DB.prepare("SELECT COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS uniques FROM pageviews").first(),
+    env.DB.prepare("SELECT source, COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS uniques FROM pageviews GROUP BY source ORDER BY views DESC LIMIT 12").all(),
+    env.DB.prepare("SELECT path, COUNT(*) AS views FROM pageviews GROUP BY path ORDER BY views DESC LIMIT 10").all(),
+    env.DB.prepare("SELECT country, COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS uniques FROM pageviews GROUP BY country ORDER BY views DESC LIMIT 10").all(),
+    env.DB.prepare("SELECT path, source, country, created_at FROM pageviews ORDER BY id DESC LIMIT 20").all(),
+    env.DB.prepare("SELECT email, current_host, monthly_spend, company, created_at FROM waitlist ORDER BY created_at DESC LIMIT 20").all(),
+  ]);
+  const totalViews = Number(tAll?.views ?? 0);
+  const srcRows = (bySource?.results || []).map((r) => {
+    const pct = totalViews > 0 ? Math.max(4, Math.round((Number(r.views) / totalViews) * 100)) : 0;
+    return `<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:4px;"><span>${esc(r.source)}</span><span class="mono" style="color:#6ee7b7;">${r.uniques} unique · ${r.views} views</span></div><div style="height:7px;background:#18181b;border-radius:999px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:#10b981;border-radius:999px;"></div></div></div>`;
+  }).join("") || '<p style="color:#71717a;font-size:.88rem;">No human visits recorded yet — visits start tracking from right now!</p>';
+  const pathRows = (byPath?.results || []).map((r) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1f1f23;font-size:.86rem;"><span class="mono">${esc(r.path)}</span><strong class="mono" style="color:#34d399;">${r.views}</strong></div>`).join("") || '<p style="color:#71717a;font-size:.88rem;">No data yet.</p>';
+  const countryRows = (byCountry?.results || []).map((r) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1f1f23;font-size:.86rem;"><span class="mono">${esc(r.country)}</span><span class="mono" style="color:#d4d4d8;">${r.uniques} unique (${r.views})</span></div>`).join("") || '<p style="color:#71717a;font-size:.88rem;">No data yet.</p>';
+  const recentRows = (recent?.results || []).map((r) => `<tr><td class="mono" style="padding:8px;border-bottom:1px solid #1f1f23;color:#a1a1aa;">${esc(String(r.created_at).replace("T"," ").slice(0,19))}Z</td><td class="mono" style="padding:8px;border-bottom:1px solid #1f1f23;">${esc(r.path)}</td><td style="padding:8px;border-bottom:1px solid #1f1f23;color:#6ee7b7;">${esc(r.source)}</td><td class="mono" style="padding:8px;border-bottom:1px solid #1f1f23;">${esc(r.country)}</td></tr>`).join("") || '<tr><td colspan="4" style="padding:12px;color:#71717a;">Waiting for first human visit...</td></tr>';
+  const wlList = (waitlistRows?.results || []).map((r) => `<tr><td style="padding:8px;border-bottom:1px solid #1f1f23;">${esc(r.email)}</td><td style="padding:8px;border-bottom:1px solid #1f1f23;color:#a1a1aa;">${esc(r.current_host || "-")}</td><td class="mono" style="padding:8px;border-bottom:1px solid #1f1f23;color:#34d399;">${esc(r.monthly_spend || "-")}</td><td class="mono" style="padding:8px;border-bottom:1px solid #1f1f23;color:#a1a1aa;">${esc(String(r.created_at).slice(0,16))}</td></tr>`).join("") || '<tr><td colspan="4" style="padding:12px;color:#71717a;">0 waitlist signups yet.</td></tr>';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex,nofollow" /><title>Slipway Live Analytics</title><style>${renderStyles()} table{width:100%;border-collapse:collapse;font-size:.84rem;} th{text-align:left;padding:8px;border-bottom:1px solid var(--border);color:#71717a;font-weight:600;}</style></head><body class="grid-bg"><header><div class="container nav"><a class="brand" href="/"><span class="logo">${logoSvg(18)}</span>Slipway Analytics</a><div style="display:flex;gap:10px;"><a class="btn btn-ghost" href="/analytics?key=${encodeURIComponent(key)}">↻ Refresh</a><a class="btn btn-primary" href="${DASHBOARD_URL}">Open Dashboard →</a></div></div></header><main class="container" style="padding:36px 24px 72px;"><div class="pill"><span class="dot"></span>Real Human Traffic · Bots Filtered · Zero Cookies</div><div class="grid-3" style="margin-top:14px;"><div class="card good"><div style="font-size:.78rem;color:#a1a1aa;">UNIQUE HUMANS (24H)</div><div class="price mono" style="margin:8px 0 4px;">${Number(t24?.uniques ?? 0)}</div><div style="font-size:.82rem;color:#6ee7b7;">${Number(t24?.views ?? 0)} pageviews</div></div><div class="card"><div style="font-size:.78rem;color:#a1a1aa;">UNIQUE HUMANS (7D / ALL)</div><div class="price mono" style="margin:8px 0 4px;">${Number(t7?.uniques ?? 0)} <small>/ ${Number(tAll?.uniques ?? 0)}</small></div><div style="font-size:.82rem;color:#a1a1aa;">${totalViews} total human views</div></div><div class="card"><div style="font-size:.78rem;color:#a1a1aa;">WAITLIST SIGNUPS (REAL)</div><div class="price mono" style="margin:8px 0 4px;">${(waitlistRows?.results || []).length}</div><div style="font-size:.82rem;color:#a1a1aa;">Live D1 database</div></div></div><div class="grid-3" style="margin-top:20px;"><div class="card"><h3>Traffic by Source</h3><div style="margin-top:16px;">${srcRows}</div></div><div class="card"><h3>Top Pages</h3><div style="margin-top:12px;">${pathRows}</div></div><div class="card"><h3>Top Countries</h3><div style="margin-top:12px;">${countryRows}</div></div></div><div class="card" style="margin-top:20px;overflow-x:auto;"><h3>Latest Human Visits</h3><table style="margin-top:12px;"><thead><tr><th>Time (UTC)</th><th>Page</th><th>Source</th><th>Country</th></tr></thead><tbody>${recentRows}</tbody></table></div><div class="card" style="margin-top:20px;overflow-x:auto;"><h3>Waitlist Signups (Cloudflare D1)</h3><table style="margin-top:12px;"><thead><tr><th>Email</th><th>Current Host</th><th>Spend / Plan</th><th>Date</th></tr></thead><tbody>${wlList}</tbody></table></div></main></body></html>`;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
 
@@ -345,12 +421,26 @@ export default {
       });
     }
 
-    if (path === "/es/subscribe" && request.method === "GET") return html(subscribePage(COPY.es, url.searchParams.get("plan") || "indie", url.searchParams.get("success") === "1"));
-    if (path === "/subscribe" && request.method === "GET") return html(subscribePage(COPY.en, url.searchParams.get("plan") || "indie", url.searchParams.get("success") === "1"));
-    if (path === "/es/waitlist" && request.method === "GET") return html(waitlistPage(COPY.es, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY));
-    if (path === "/waitlist" && request.method === "GET") return html(waitlistPage(COPY.en, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY));
-    if ((path === "/es" || path === "/es/") && request.method === "GET") return html(landingPage(COPY.es, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY));
-    if ((path === "/" || path === "/index.html") && request.method === "GET") return html(landingPage(COPY.en, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY));
+    if (path === "/analytics" && request.method === "GET") {
+      const key = url.searchParams.get("key") || "";
+      if (!env.ANALYTICS_KEY || key !== env.ANALYTICS_KEY) {
+        return new Response("Unauthorized — add ?key=<your-analytics-key>", {
+          status: 401,
+          headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex, nofollow", ...SECURITY_HEADERS },
+        });
+      }
+      return new Response(await analyticsPage(env, key), {
+        status: 200,
+        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", ...SECURITY_HEADERS },
+      });
+    }
+
+    if (path === "/es/subscribe" && request.method === "GET") { await trackVisit(request, env, path, url, ctx); return html(subscribePage(COPY.es, url.searchParams.get("plan") || "indie", url.searchParams.get("success") === "1")); }
+    if (path === "/subscribe" && request.method === "GET") { await trackVisit(request, env, path, url, ctx); return html(subscribePage(COPY.en, url.searchParams.get("plan") || "indie", url.searchParams.get("success") === "1")); }
+    if (path === "/es/waitlist" && request.method === "GET") { await trackVisit(request, env, path, url, ctx); return html(waitlistPage(COPY.es, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY)); }
+    if (path === "/waitlist" && request.method === "GET") { await trackVisit(request, env, path, url, ctx); return html(waitlistPage(COPY.en, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY)); }
+    if ((path === "/es" || path === "/es/") && request.method === "GET") { await trackVisit(request, env, "/es", url, ctx); return html(landingPage(COPY.es, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY)); }
+    if ((path === "/" || path === "/index.html") && request.method === "GET") { await trackVisit(request, env, "/", url, ctx); return html(landingPage(COPY.en, (await getWaitlistCount(env)) + BASE_WAITLIST_DISPLAY)); }
 
     return new Response("Not Found", { status: 404, headers: SECURITY_HEADERS });
   },

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -11,6 +11,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const autoDemoStarted = useRef(false);
+
+  useEffect(() => {
+    if (autoDemoStarted.current) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") === "1") {
+      autoDemoStarted.current = true;
+      void handleDemo();
+    }
+  }, []);
 
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
