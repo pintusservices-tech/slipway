@@ -205,7 +205,7 @@ footer{text-align:center;color:#71717a;font-size:.85rem;padding:32px 24px;border
     <h1 id="start">Quickstart</h1>
     <p>Welcome to the ${escapeHtml(projectName)} documentation. This site is statically generated and deployed on Slipway.</p>
     <h2 id="deploy">Deploy in one command</h2>
-    <pre>npx slipway deploy ./dist --project my-app</pre>
+    <pre>npx github:pintusservices-tech/slipway deploy ./dist --project my-app</pre>
     <h2 id="env">Environment variables</h2>
     <p>Store encrypted secrets in your project dashboard and scope them to Production or Preview environments.</p>
   </main>

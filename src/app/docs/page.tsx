@@ -14,6 +14,9 @@ export default function DocsPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               Home
             </Link>
+            <Link href="/privacy" className="text-zinc-400 hover:text-white">
+              Privacy
+            </Link>
             <Link
               href="/dashboard"
               className="rounded-lg bg-white px-3.5 py-1.5 font-semibold text-zinc-950 hover:bg-zinc-200 inline-flex items-center gap-1.5"
@@ -28,47 +31,83 @@ export default function DocsPage() {
       <main className="mx-auto max-w-3xl px-6 py-14 space-y-12">
         <div>
           <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-            Documentation
+            Documentation &amp; Architecture
           </p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight text-white">
-            {BRAND.name} Quickstart
+            How {BRAND.name} Works
           </h1>
           <p className="mt-3 text-zinc-400 leading-relaxed">
-            {BRAND.name} ships with a local SQLite control plane, a real build &amp; artifact runner,
-            live static hosting under <code className="text-zinc-200">/sites/&lt;slug&gt;</code>,
-            immutable previews under <code className="text-zinc-200">/p/&lt;deploymentId&gt;</code>,
-            and a zero-dependency CLI.
+            {BRAND.name} is an MIT-licensed deployment platform designed for predictable flat
+            pricing and hard spending caps. It pairs a lightweight SQLite control plane with
+            immutable static deployments under <code className="text-zinc-200">/sites/&lt;slug&gt;</code>,
+            instant previews under <code className="text-zinc-200">/p/&lt;deploymentId&gt;</code>,
+            AES-256-GCM encrypted env vars, and a zero-dependency CLI.
           </p>
         </div>
+
+        <section className="space-y-4 rounded-2xl border border-zinc-800 bg-[#111114] p-6">
+          <h2 className="text-xl font-semibold text-white">Infrastructure &amp; Hosting Transparency</h2>
+          <ul className="list-disc pl-6 space-y-2 text-sm text-zinc-300 leading-relaxed">
+            <li>
+              <strong className="text-white">Cloud Control Plane:</strong> Hosted on{" "}
+              <strong className="text-emerald-300">Fly.io (Frankfurt, Germany — EU)</strong> with
+              TLS termination, persistent volumes, and isolated deployments.
+            </li>
+            <li>
+              <strong className="text-white">Global Edge:</strong> Public marketing &amp; zero-cookie
+              edge routing run on <strong className="text-emerald-300">Cloudflare Workers + D1</strong>.
+            </li>
+            <li>
+              <strong className="text-white">Encryption:</strong> Project secrets are encrypted at
+              rest with <code className="text-zinc-200">AES-256-GCM</code> and passwords use
+              salted <code className="text-zinc-200">scrypt</code> hashes.
+            </li>
+            <li>
+              <strong className="text-white">Self-Hostable (MIT):</strong> Want to run Slipway on
+              your own VPS? Clone{" "}
+              <a
+                href="https://github.com/pintusservices-tech/slipway"
+                target="_blank"
+                rel="noreferrer"
+                className="text-emerald-400 underline"
+              >
+                github.com/pintusservices-tech/slipway
+              </a>{" "}
+              and run <code className="text-zinc-200">docker compose up</code>.
+            </li>
+          </ul>
+        </section>
 
         <section className="space-y-4">
           <h2 className="text-2xl font-semibold text-white">1. Deploy via the Dashboard</h2>
           <p className="text-sm text-zinc-400 leading-relaxed">
             Open <Link href="/dashboard" className="text-emerald-400 underline">/dashboard</Link>, click{" "}
-            <strong className="text-zinc-200">New Project</strong>, and choose one of three deployment methods:
+            <strong className="text-zinc-200">New Project</strong>, and choose your workflow:
           </p>
           <ul className="list-disc pl-6 space-y-2 text-sm text-zinc-300">
-            <li><strong className="text-white">Starter Template:</strong> Instant offline deploy from 4 built-in templates.</li>
-            <li><strong className="text-white">Git Repository:</strong> Clones any public HTTPS repo, auto-detects framework, runs install &amp; build with your encrypted env vars.</li>
-            <li><strong className="text-white">File Upload:</strong> Drop HTML/CSS/JS/asset files straight from your browser.</li>
+            <li><strong className="text-white">Starter Template:</strong> Instant deploy from 4 built-in templates.</li>
+            <li><strong className="text-white">File Upload / CLI Bundle:</strong> Upload pre-built static HTML/CSS/JS/assets directly from your browser or CI pipeline.</li>
+            <li><strong className="text-white">Git Repository (Self-Hosted):</strong> Clones any public HTTPS repo, auto-detects framework, and builds with your encrypted env vars.</li>
           </ul>
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-2xl font-semibold text-white">2. Deploy with the CLI</h2>
+          <h2 className="text-2xl font-semibold text-white">2. Deploy with the Zero-Dependency CLI</h2>
           <p className="text-sm text-zinc-400">
-            First create an API token in{" "}
+            Create an API token in{" "}
             <Link href="/dashboard/settings" className="text-emerald-400 underline">
               Workspace Settings
             </Link>
-            , then deploy any static directory:
+            , then run the Slipway CLI directly from GitHub (no global install needed):
           </p>
           <pre className="rounded-xl border border-zinc-800 bg-[#111114] p-5 text-sm font-mono text-emerald-300 overflow-x-auto">
-{`export SLIPWAY_TOKEN=swp_your_token_here
-node ./bin/slipway.mjs projects
-node ./bin/slipway.mjs deploy ./dist --project acme-launch
-node ./bin/slipway.mjs deploy ./dist --project acme-launch --env preview
-node ./bin/slipway.mjs logs dep_xxxxxxxx`}
+{`export SLIPWAY_URL=https://slipway-dashboard.fly.dev
+export SLIPWAY_TOKEN=swp_your_token_here
+
+npx github:pintusservices-tech/slipway projects
+npx github:pintusservices-tech/slipway deploy ./dist --project acme-launch
+npx github:pintusservices-tech/slipway deploy ./dist --project acme-launch --env preview
+npx github:pintusservices-tech/slipway logs dep_xxxxxxxx`}
           </pre>
         </section>
 
@@ -96,8 +135,12 @@ node ./bin/slipway.mjs logs dep_xxxxxxxx`}
           </div>
         </section>
 
-        <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm text-amber-200/90 leading-relaxed">
-          <strong className="text-amber-300">MVP Security Note:</strong> Local Git builds run inside a child process on your host machine with a timeout and filtered environment variables. Before running untrusted multi-tenant builds in production, isolate the build runner using ephemeral Docker containers or Firecracker microVMs (see <code className="text-amber-100">BUSINESS_PLAN.md</code>).
+        <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 text-sm text-zinc-300 leading-relaxed">
+          <strong className="text-emerald-300">Security &amp; Multi-Tenant Build Policy:</strong> On
+          our managed cloud, untrusted remote Git builds are disabled by default (
+          <code className="text-zinc-200">SLIPWAY_ALLOW_GIT_BUILDS=false</code>) until ephemeral
+          container/Firecracker sandboxing is rolled out. Use CLI/browser uploads or CI builds on
+          hosted cloud, or enable Git builds safely when self-hosting on your own server.
         </section>
       </main>
     </div>

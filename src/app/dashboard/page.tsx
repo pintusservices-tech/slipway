@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   ExternalLink,
@@ -9,6 +10,7 @@ import {
   Plus,
   Rocket,
   Search,
+  Zap,
 } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -51,9 +53,45 @@ interface OverviewResponse {
 }
 
 function DashboardOverview() {
+  const router = useRouter();
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [quickDeploying, setQuickDeploying] = useState(false);
+  const [quickError, setQuickError] = useState("");
+
+  async function handleQuickDeploy() {
+    setQuickError("");
+    setQuickDeploying(true);
+    try {
+      const res = await fetch("/api/projects", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "My First Site",
+          sourceType: "template",
+          templateId: "saas-landing",
+          description: "Live starter landing page deployed in 1 click on Slipway.",
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setQuickError(json.error ?? "Could not create starter project.");
+        return;
+      }
+      const createdId = json.project?.id ?? json.id;
+      if (createdId) {
+        router.push(`/dashboard/projects/${createdId}`);
+        return;
+      }
+      await load();
+    } catch {
+      setQuickError("Network error while deploying starter site.");
+    } finally {
+      setQuickDeploying(false);
+    }
+  }
 
   async function load() {
     const res = await fetch("/api/projects", { credentials: "include", cache: "no-store" });
@@ -147,20 +185,38 @@ function DashboardOverview() {
       {loading ? (
         <div className="text-sm text-zinc-500 py-12 text-center">Loading projects...</div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-800 bg-[#111114] p-12 text-center">
-          <FolderKanban className="mx-auto h-9 w-9 text-zinc-600" />
-          <h2 className="mt-4 text-lg font-medium text-white">No projects found</h2>
-          <p className="mt-1.5 text-sm text-zinc-400">
-            {query ? "Try a different search query." : "Launch your first app from a template, Git repo, or uploaded files."}
+        <div className="rounded-2xl border border-dashed border-emerald-500/35 bg-gradient-to-b from-emerald-500/[0.06] to-[#111114] p-10 sm:p-12 text-center">
+          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+            {query ? <FolderKanban className="h-6 w-6" /> : <Zap className="h-6 w-6" />}
+          </div>
+          <h2 className="mt-4 text-xl font-semibold text-white">
+            {query ? "No projects found" : "Ship your first live site in 0.8 seconds"}
+          </h2>
+          <p className="mt-2 max-w-md mx-auto text-sm text-zinc-400">
+            {query
+              ? "Try a different search query."
+              : "See how Slipway works immediately: launch a live starter site in 1 click (with instant preview URLs and rollbacks), or upload your own static build."}
           </p>
+          {quickError && <p className="mt-3 text-xs text-rose-400">{quickError}</p>}
           {!query && (
-            <Link
-              href="/dashboard/new"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400"
-            >
-              <Rocket className="h-4 w-4" />
-              Deploy your first project
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleQuickDeploy}
+                disabled={quickDeploying}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <Zap className="h-4 w-4" />
+                {quickDeploying ? "Deploying live site..." : "Deploy a live starter site in 1 click"}
+              </button>
+              <Link
+                href="/dashboard/new"
+                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 transition-colors"
+              >
+                <Rocket className="h-4 w-4" />
+                Upload files / CLI / Templates
+              </Link>
+            </div>
           )}
         </div>
       ) : (

@@ -120,7 +120,7 @@ export default function LandingPage() {
             <pre className="p-5 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto text-zinc-300">
               <code>
                 <span className="text-zinc-500">$</span>{" "}
-                <span className="text-white">npx slipway deploy ./dist --project acme-launch</span>
+                <span className="text-white">npx github:pintusservices-tech/slipway deploy ./dist --project acme-launch</span>
                 {"\n"}
                 <span className="text-zinc-500">  ▸</span> Uploading 4 static assets (12.4 KB)...
                 {"\n"}
@@ -339,7 +339,10 @@ export default function LandingPage() {
               Dashboard
             </Link>
             <Link href="/docs" className="hover:text-zinc-200 transition-colors">
-              Docs
+              Docs &amp; Architecture
+            </Link>
+            <Link href="/privacy" className="hover:text-zinc-200 transition-colors">
+              Privacy &amp; Cookies
             </Link>
             <a href="#pricing" className="hover:text-zinc-200 transition-colors">
               Pricing

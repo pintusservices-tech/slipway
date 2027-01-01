@@ -106,7 +106,7 @@ See [DEPLOY_DASHBOARD.md](./DEPLOY_DASHBOARD.md) for Stripe webhook setup and en
 
 ## Connect
 
-- **Founder:** [Isaac Pintu](https://www.producthunt.com/@isaacpintu) · [DEV.to](https://dev.to/isaacpintu) · [LinkedIn](https://www.linkedin.com/in/isaac-pintu/)
+- **Founder:** [Isaac Pintu](https://www.producthunt.com/@isaacpintu) · [X (@Isaac_Pintu)](https://x.com/Isaac_Pintu) · [DEV.to](https://dev.to/isaacpintu) · [LinkedIn](https://www.linkedin.com/in/isaac-pintu/)
 - **Support / Migrations:** `pintusservices@gmail.com`
 
 Released under the [MIT License](./LICENSE).
