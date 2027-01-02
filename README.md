@@ -5,14 +5,14 @@
 
   <p>
     <a href="https://slipway.slipway-cloud.workers.dev"><img src="https://img.shields.io/badge/Landing-Live-10b981?style=for-the-badge" alt="Live Landing" /></a>
-    <a href="https://slipway-dashboard.fly.dev"><img src="https://img.shields.io/badge/Dashboard-Live%20EU-0f172a?style=for-the-badge" alt="Live Dashboard" /></a>
+    <a href="https://slipway-dashboard.slipway-cloud.workers.dev"><img src="https://img.shields.io/badge/Dashboard-Live%20EU-0f172a?style=for-the-badge" alt="Live Dashboard" /></a>
     <a href="https://www.producthunt.com/products/slipway?launch=slipway"><img src="https://img.shields.io/badge/Product%20Hunt-Slipway-da552f?style=for-the-badge" alt="Product Hunt" /></a>
     <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js" alt="Next.js 16" />
     <img src="https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge" alt="MIT License" />
   </p>
 
   <p>
-    <a href="https://slipway-dashboard.fly.dev/login"><strong>Open Live Dashboard</strong></a> ·
+    <a href="https://slipway-dashboard.slipway-cloud.workers.dev/login"><strong>Open Live Dashboard</strong></a> ·
     <a href="https://slipway.slipway-cloud.workers.dev/#calculator">Cost Calculator</a> ·
     <a href="https://slipway.slipway-cloud.workers.dev/subscribe">Pricing (Code <code>FOUNDER50</code>)</a> ·
     <a href="https://slipway.slipway-cloud.workers.dev/es">Español</a>
@@ -72,7 +72,7 @@ Open [http://localhost:3000](http://localhost:3000) (or click **Enter Demo** on 
 ### Deploy with the CLI
 
 ```bash
-node bin/slipway.mjs deploy ./dist --project my-app --url https://slipway-dashboard.fly.dev
+node bin/slipway.mjs deploy ./dist --project my-app --url https://slipway-dashboard.slipway-cloud.workers.dev
 ```
 
 ---
